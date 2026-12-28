@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Crashed MBZUAI</title>
+<meta name="claude:search" content="Unofficial course schedule builder for MBZUAI undergraduate registration, Spring 2027. Pick a track, compare sections on a weekly calendar, step through clash-free timetables, then switch to the Register view for a CRN checklist with backups. Navy, gold and cream timetable planner, inspired by crashed.nu.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--navy:#234573;--gold:#dfc690;--cream:#f4e8d3;--bg:light-dark(#fff,#12233c);--ink:light-dark(#1b3357,#f4e8d3);--dim:light-dark(#5a6880,#b3bccb);--line:light-dark(#dfe3ea,#2c4263);--soft:light-dark(#faf4e8,#1b3152);--go:light-dark(#234573,#dfc690);--on:light-dark(#fff,#12233c);--bad:light-dark(#b3261e,#ffa79f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:24px;line-height:1.1;letter-spacing:-.02em}h2{font-size:20px;line-height:1.2}
+small,.dim{color:var(--dim);font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
+button{cursor:pointer;font-weight:500}button:hover{border-color:var(--go)}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--go);border-color:var(--go);color:var(--on)}button.quiet{border-color:transparent;background:none;color:var(--dim)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--go);margin:0;flex:none}
+select{width:100%}[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.push{margin-left:auto}
+header{padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;background:var(--navy);color:var(--cream);border-top:8px solid var(--gold)}
+header button{background:none;border-color:transparent;color:var(--cream)}header button:hover{border-color:var(--gold)}header button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b3357}header .dim{color:var(--gold)}header :focus-visible{outline-color:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+aside,.cal,.day{padding:20px}
+@media(min-width:900px){main{grid-template-columns:290px minmax(0,1fr)}aside{border-right:1px solid var(--line)}}@media(max-width:899px){main{display:flex;flex-direction:column}.cal{order:-1}}
+aside{display:grid;gap:10px;align-content:start}#list{display:grid;gap:2px}
+label.ck{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}
+.course{border-radius:10px;display:grid}.course.on{background:var(--soft);padding-bottom:12px}
+.course .nm{border:0;background:none;display:flex;gap:10px;align-items:center;text-align:left;line-height:1.25;padding:8px}
+.course .nm i{width:12px;height:12px;border-radius:4px;flex:none;background:light-dark(oklch(.72 .13 var(--h)),oklch(.65 .12 var(--h)))}
+.course .more{display:grid;gap:8px;padding:0 10px}
+.warn{color:var(--bad);font-size:14px}
+.found{max-height:320px;overflow:auto;display:grid;grid-auto-rows:max-content;border:1px solid var(--line);border-radius:12px}
+.found button{border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-size:15px}
+.found button:hover{background:var(--soft)}.found small{grid-column:1/-1;font-weight:400}.found i{font-style:normal;font-size:14px;color:var(--go)}.found i.no{color:var(--bad)}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:14px}.bar select{width:auto;max-width:100%}
+#stat.bad{color:var(--bad)}#stat b{font-weight:600}#plans:not(:empty){margin-bottom:12px}
+.grid{display:grid;grid-template-columns:46px repeat(5,minmax(0,1fr));--hr:64px}
+.grid .h{padding:6px 4px;font-weight:600;font-size:15px;text-align:center}
+.times,.col{position:relative;height:calc(var(--hr)*10)}
+.times span{position:absolute;right:8px;font-size:13px;color:var(--dim);transform:translateY(-50%)}
+.col{border-left:1px solid var(--line);background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px var(--hr))}
+.blk{position:absolute;min-height:0;border:0;border-radius:8px;padding:5px 7px;overflow:hidden;text-align:left;font-size:13px;line-height:1.2;font-weight:400;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:light-dark(oklch(.89 .06 var(--h)),oklch(.43 .07 var(--h)));color:light-dark(oklch(.27 .06 var(--h)),oklch(.96 .02 var(--h)))}
+.blk b,.blk span{display:block;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.blk b{font-weight:700}
+.blk i{font-style:normal}.blk .c{display:none}.blk.x{box-shadow:inset 0 0 0 2px var(--bad)}
+.blk.ghost{background:var(--bg);color:var(--ink);border:2px dashed light-dark(oklch(.55 .12 var(--h)),oklch(.7 .11 var(--h)))}
+.blk.ghost.no{opacity:.6}
+.day{max-width:760px;margin:0 auto}
+.day ol{list-style:none;margin:16px 0;padding:0;display:grid;gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.day li{background:var(--bg);padding:14px 0;display:grid;grid-template-columns:28px auto minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.crn{display:flex;flex-wrap:wrap;gap:6px}.crn button{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;padding:6px 10px}
+.day li.got{opacity:.6}.day li p{font-size:15px}
+@media(max-width:760px){.day li p{grid-column:2/-1}.day li .shut{grid-column:4;grid-row:1}.blk .t{display:none}.blk .c{display:block;letter-spacing:-.05em;text-overflow:clip}aside,.cal,.day{padding:16px}.grid{grid-template-columns:34px repeat(5,minmax(0,1fr))}.times span{right:4px}.blk{padding:4px 3px}.blk .lg,.blk i{display:none}.cal .push{margin-left:0}}
+textarea{width:100%;min-height:72px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--dim)}details[open]>summary::after{content:"−"}
+details[open]{display:grid;gap:10px}
+#say{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:90vw;z-index:9}
+footer{padding:20px;font-size:14px;color:var(--dim);border-top:1px solid var(--line)}a{color:var(--go)}
+</style></head><body>
+<header>
+  <h1>Crashed MBZUAI</h1>
+  <div class="row"><button id="v-plan" data-view="plan">Plan</button><button id="v-reg" data-view="reg">Register</button></div>
+  <span id="count" class="dim push"></span>
+</header>
+<main id="plan">
+<aside>
+  <div id="list"></div>
+  <div><input id="q" type="search" placeholder="Add a course" aria-label="Add a course" autocomplete="off" style="width:100%"><div class="found" id="found" hidden></div></div>
+  <details id="setup"><summary>Start from my track</summary>
+    <div class="row" id="tracks"></div>
+    <div><small>Untick anything you’re retaking</small><div id="passed"></div></div>
+    <label id="fifthL"><small>Still needed</small><select id="fifth"><option value="GE1005">Communication</option><option value="AI1020">Computers &amp; the Web</option></select></label>
+    <label id="electL"><small>Elective</small><select id="elect"></select></label>
+    <button class="main" id="apply">Load courses</button>
+  </details>
+  <details><summary>More options</summary>
+    <label><small>Order timetables by</small><select id="sort"><option value="gap">Least waiting between classes</option><option value="late">Later mornings</option><option value="early">Finish earlier</option><option value="fri">Shortest Friday</option></select></label>
+    <div class="row"><button id="dup">Duplicate plan</button><button id="del">Delete plan</button></div>
+    <label for="paste"><small>Load CRNs from a friend</small></label><textarea id="paste" placeholder="10110, 10095, 10128"></textarea><button id="load">Load CRNs</button>
+    <div id="icsBox" hidden><label><small>Calendar file: last day of classes</small><input type="date" id="end" min="2027-01-11" style="width:100%"></label><button id="ics" style="margin-top:8px">Save .ics file</button></div>
+  </details>
+</aside>
+<div class="cal">
+  <div class="row" id="plans"></div>
+  <div class="bar"><span id="stat" role="status"></span><div class="row push"><button class="quiet" id="undo">Undo</button><button id="prev" aria-label="Previous timetable">←</button><button id="next" aria-label="Next timetable">→</button></div></div>
+  <div class="grid" id="grid"></div>
+</div>
+</main>
+<section class="day" id="reg" hidden>
+  <div class="row"><h2>Your CRNs</h2><button class="main push" id="copy">Copy all</button></div>
+  <p class="dim">Register from the top. If a section is full, press Full to switch to its backup.</p>
+  <ol id="todo"></ol>
+  <div class="row" id="shut"></div>
+</section>
+<footer>Unofficial tool, not affiliated with MBZUAI. Inspired by <a href="https://github.com/superhooman/crashed.nu">crashed.nu</a>.</footer>
+<div id="say" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const AK='Al Khwarizmi ',PL='Plato B301/B302';
+// code, title, sections: [crns, section, instructor, seats, [[days,start,end,room,type]...]]
+const RAW=[
+['AI1010','Introduction to AI',[[[10077],'001','Zangir Iklassov',30,[['MW',1330,1445,AK+'102']]]]],
+['AI1020','Computers & the Web',[
+ [[10122,10124],'001 + lab 01','Apostolos Papadopoulos, Hilal Alquabeh',30,[['MW',1630,1720,PL],['F',800,950,AK+'201','Lab']]],
+ [[10122,10125],'001 + lab 02','Apostolos Papadopoulos, Hilal Alquabeh',30,[['MW',1630,1720,PL],['F',1000,1150,AK+'201','Lab']]]]],
+['AI1031','Programming Fundamentals with Python',[[[10147],'001','Apostolos Papadopoulos, Hilal Alquabeh',30,[['TR',1500,1615,AK+'202']]]]],
+['AI1110','Calculus',[[[10078],'001','Jorge Herrera',50,[['TR',900,1015,AK+'204-205']]]]],
+['AI1115','Linear Algebra',[[[10079],'001','Sofwah Ahmad',30,[['TR',1330,1445,AK+'102']]]]],
+['AI1120','Probability & Statistics',[
+ [[10095],'001','James Pitts',40,[['TR',900,1015,AK+'101']]],[[10096],'002','James Pitts',40,[['TR',1030,1145,AK+'101']]],
+ [[10097],'003','James Pitts',40,[['TR',1330,1445,AK+'201']]],[[10098],'004','Jorge Herrera',40,[['TR',1500,1615,AK+'204-205']]]]],
+['AI1215','Machine Learning',[[[10110],'001','Zangir Iklassov',60,[['MW',900,1015,AK+'204-205']]],[[10111],'002','Zangir Iklassov',60,[['MW',1030,1145,AK+'204-205']]]]],
+['AI2100','Multivariable Calculus',[
+ [[10103],'001','Velibor Bojkovic',50,[['TR',900,950,AK+'104-105'],['F',800,950,AK+'104-105','Lab']]],
+ [[10104],'002','Velibor Bojkovic',38,[['MW',1330,1420,AK+'101'],['F',1000,1150,AK+'104-105','Lab']]],
+ [[10105],'003','Velibor Bojkovic',50,[['TR',1330,1420,AK+'204-205'],['F',1400,1550,AK+'204-205','Lab']]]]],
+['AI2110','Discrete Mathematics',[[[10139],'001','Ding Bai',40,[['MW',900,1015,AK+'101']]],[[10140],'002','Ding Bai',40,[['MW',1030,1145,AK+'101']]]]],
+['AI2120','Statistical Inference',[[[10142],'001','Nikita Kotelevskii',40,[['TR',1330,1445,AK+'101']]],[[10143],'002','Nikita Kotelevskii',40,[['TR',1500,1615,AK+'101']]]]],
+['AI2210','Deep Learning & Neural Networks: The Brain of AI',[[[10080],'001','Zangir Iklassov',30,[['TR',1500,1615,AK+'102']]]]],
+['BUS1015','Finance & Accounting',[[[10081],'001','Mustafa Afacan',80,[['TR',1030,1145,AK+'204-205']]]]],
+['BUS2010','Project Management',[[[10093],'001','Vijay Kanabar, So Young Jeong',40,[['TR',1500,1615,AK+'201']]],[[10094],'002','Vijay Kanabar, So Young Jeong',40,[['TR',1630,1745,AK+'201']]]]],
+['BUS2030','Operations Research',[[[10082],'001','Chaitanya Bandi',75,[['MW',1330,1445,AK+'104-105']]]]],
+['BUS3320','AI-Powered Supply Chain',[[[10083],'001','Chaitanya Bandi',75,[['MW',1500,1615,AK+'104-105']]]]],
+['ENG1010','Algorithms & Data Structures',[[[10128],'001','Jaspal Singh, Xiaosong Ma',100,[['MW',1500,1615,PL]]]]],
+['ENG2020','Natural Language Processing',[[[10134],'001','Instructor TBC',110,[['TR',900,1015,PL]]]]],
+['ENG2335','Computer Vision',[[[10148],'01','Utkarsh Mall',40,[['MW',1630,1745,AK+'101']]]]],
+['GE1005','Communication',[[[10116],'001','Tyrone Ruth',60,[['MW',900,1015,AK+'104-105']]],[[10117],'002','Tyrone Ruth',60,[['MW',1030,1145,AK+'104-105']]]]],
+['GE2318','Ethics in AI & Business',[[[10084],'001','So Young Jeong, Monojit Choudhury',60,[['TR',1030,1145,AK+'104-105']]]]],
+['GE2414','AI and the Future of Work',[[[10087],'001','Nancy Gleason',30,[['MW',1030,1145,AK+'102']]]]],
+['GE2518','Chemistry',[[[10091],'001','Douglas Ober',30,[['MW',1030,1145,AK+'202']]]]],
+['GE2520','Physics',[[[10092],'001','Douglas Ober',30,[['MW',900,1015,AK+'201']]]]],
+['DR29901','Directed Engineering Research',[[[10149],'001','No instructor listed',50,[]]]],
+['DR29951','Directed Business Research',[[[10150],'001','No instructor listed',50,[]]]]
+];
+const min=t=>Math.floor(t/100)*60+t%100,hm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const DN={M:'Mon',T:'Tue',W:'Wed',R:'Thu',F:'Fri'},DAYS=[...'MTWRF'];
+const C={},O={};
+for(const [code,title,secs] of RAW)C[code]={code,title,opts:secs.map(([crns,sec,who,cap,ms])=>{
+  const o={id:crns.join('-'),code,crns,sec,who,cap,meets:ms.flatMap(([ds,s,e,room,type])=>[...ds].map(d=>({d,s:min(s),e:min(e),room,type:type||'Lecture'})))};
+  o.when=ms.map(([ds,s,e])=>[...ds].map(d=>DN[d]).join('/')+' '+hm(min(s))+'–'+hm(min(e))).join(', ')||'No time listed';return O[o.id]=o})};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const PRE={AI1215:['AI1110','AI1031'],ENG1010:['AI1031'],AI2100:['AI1110','AI1115']},CORE=['AI1110','AI1115','AI1031','AI1010'],ELECT=['GE2414','GE2520','GE2518','ENG2335'];
+const HUES=[255,85,190,35,320,140,285,10,225,110];
+const KEY='crashed-mbzuai-s27';
+
+const hit=(a,b)=>a.meets.some(x=>b.meets.some(y=>x.d===y.d&&x.s<y.e&&y.s<x.e));
+const clashes=os=>{const r=[];os.forEach((a,i)=>os.slice(i+1).forEach(b=>hit(a,b)&&r.push([a,b])));return r};
+// every clash-free combination; fix = {code: optionId} that must stay
+function solve(codes,fix={},shut=[]){
+  let r=[[]];
+  for(const c of codes){const os=C[c].opts.filter(o=>fix[c]?o.id===fix[c]:!shut.includes(o.id));
+    r=r.flatMap(p=>os.filter(o=>!p.some(q=>hit(o,q))).map(o=>[...p,o]))}
+  return r}
+const byDay=os=>DAYS.map(d=>os.flatMap(o=>o.meets.filter(m=>m.d===d)).sort((a,b)=>a.s-b.s)).filter(x=>x.length);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const COST={gap:os=>sum(byDay(os).map(d=>d.at(-1).e-d[0].s-sum(d.map(m=>m.e-m.s)))),
+ late:os=>-sum(byDay(os).map(d=>d[0].s))/(byDay(os).length||1),early:os=>sum(byDay(os).map(d=>d.at(-1).e))/(byDay(os).length||1),
+ fri:os=>{const f=os.flatMap(o=>o.meets.filter(m=>m.d==='F'));return f.length?1000+Math.max(...f.map(m=>m.e))-Math.min(...f.map(m=>m.s)):0}};
+const ranked=rs=>rs.map(os=>[COST[S.sort](os)*1e4+COST.gap(os),os]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const diff=(os,pick)=>os.filter(o=>pick[o.code]&&pick[o.code]!==o.id).length;
+const nearest=(rs,pick)=>ranked(rs).reduce((b,os)=>!b||diff(os,pick)<diff(b,pick)?os:b,null);
+
+let S={track:'eng',no:[],fifth:'GE1005',elect:'GE2414',sort:'gap',plans:[],cur:0,shut:[],end:''},sel=null,past=[],finding=false,view='plan';
+const P=()=>S.plans[S.cur],codes=()=>Object.keys(P().pick),picks=()=>codes().map(c=>O[P().pick[c]]);
+const fixed=(p=P())=>Object.fromEntries(Object.entries(p.pick).filter(([c,o])=>p.lock.includes(c)||p.got.includes(o)));
+const setPick=os=>{P().pick=Object.fromEntries(codes().map(c=>[c,os.find(o=>o.code===c).id]))};
+const need=c=>(PRE[c]||[]).filter(x=>S.no.includes(x));
+function preset(){
+  const base=S.track==='eng'?['AI1215','AI1120','ENG1010','AI2100',S.fifth]:['GE1005','AI1020','BUS1015','AI1120','AI1215'];
+  const r=[...base.filter(c=>!need(c).length),...CORE.filter(c=>S.no.includes(c))];
+  const open=S.track==='eng'&&r.length<5;if(open)r.push(S.elect);return{r,open}}
+function fill(list){const p=P();p.pick={};p.lock=[];p.got=[];const s=ranked(solve(list,{},S.shut))[0];
+  for(const c of list)p.pick[c]=(s?s.find(o=>o.code===c):C[c].opts[0]).id;sel=null}
+let tm;function say(t){$('say').textContent=t;$('say').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('say').hidden=true,4500)}
+function act(f){past.push(JSON.stringify(S));if(past.length>60)past.shift();f();save();draw()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+async function copy(t){try{await navigator.clipboard.writeText(t);say('Copied '+t)}catch{say('Copy was blocked. CRNs: '+t)}}
+
+function draw(){
+  const os=picks(),cl=clashes(os),bad=new Set(cl.flat().map(o=>o.id)),cs=codes(),hue=c=>HUES[cs.indexOf(c)%HUES.length];
+  if(sel&&!cs.includes(sel))sel=null;
+  $('plan').hidden=view!=='plan';$('reg').hidden=view!=='reg';for(const v of['plan','reg'])$('v-'+v).setAttribute('aria-pressed',view===v);
+  // setup
+  $('tracks').innerHTML=[['eng','Engineering'],['bus','Business']].map(([k,n])=>`<button id="t-${k}" data-track="${k}" aria-pressed="${S.track===k}">${n}</button>`).join('');
+  $('passed').innerHTML=CORE.map(c=>`<label class="ck"><input type="checkbox" id="p-${c}" data-pass="${c}" ${S.no.includes(c)?'':'checked'}>${C[c].title}${c==='AI1110'&&S.track==='bus'?' (C or better)':''}</label>`).join('');
+  $('fifthL').hidden=S.track!=='eng';$('fifth').value=S.fifth;$('electL').hidden=!preset().open;
+  $('elect').innerHTML=ELECT.map(c=>`<option value="${c}">${C[c].title} (${C[c].opts[0].when})</option>`).join('');$('elect').value=S.elect;
+  // courses
+  $('list').innerHTML=cs.map(c=>{const o=O[P().pick[c]],n=need(c),lk=P().lock.includes(c),on=sel===c;return `<div class="course ${on?'on':''}" style="--h:${hue(c)}"><button class="nm" id="n-${c}" data-sel="${c}" aria-expanded="${on}"><i></i><span>${esc(C[c].title)}</span></button>${n.length?`<span class="warn" style="padding:0 10px 6px 30px">Needs ${n.map(x=>C[x].title).join(' and ')}</span>`:''}${on?`<div class="more"><select id="s-${c}" data-pick="${c}" aria-label="Section">${C[c].opts.map(x=>`<option value="${x.id}" ${x===o?'selected':''}>${x.when}${S.shut.includes(x.id)?' (full)':''}</option>`).join('')}</select><small>${c}, ${esc(o.who)}<br>${[...new Set(o.meets.map(m=>m.room))].join(', ')}</small><div class="row"><button id="l-${c}" data-lock="${c}" aria-pressed="${lk}">${lk?'Locked':'Lock section'}</button><button class="quiet" id="r-${c}" data-rm="${c}">Remove</button></div></div>`:''}</div>`}).join('');
+  drawFound();
+  // plans
+  $('plans').innerHTML=S.plans.length<2?'':S.plans.map((p,i)=>`<button id="pl-${i}" data-plan="${i}" aria-pressed="${i===S.cur}">Plan ${'ABCDE'[i]}</button>`).join('');
+  $('undo').disabled=!past.length;$('dup').disabled=S.plans.length>4;$('del').disabled=S.plans.length<2;$('sort').value=S.sort;
+  // status
+  const all=ranked(solve(cs,fixed(),S.shut)),key=os.map(o=>o.id).join(),i=all.findIndex(a=>a.map(o=>o.id).join()===key),st=$('stat');
+  st.className=cl.length?'bad':'';
+  st.innerHTML=!cs.length?'Add a course to start.':cl.length?`${cl.map(([a,b])=>`<b>${esc(C[a.code].title)}</b> clashes with <b>${esc(C[b.code].title)}</b>`).join('. ')}. ${all.length?'<button id="fix">Fix</button>':'No other sections fit.'}`:i<0?'Uses a full section.':`Timetable <b>${i+1}</b> of ${all.length}`;
+  $('prev').disabled=$('next').disabled=all.length<(i<0?1:2);
+  $('prev').onclick=()=>act(()=>setPick(all[(Math.max(i,0)-1+all.length)%all.length]));$('next').onclick=()=>act(()=>setPick(all[(i+1)%all.length]));
+  if($('fix'))$('fix').onclick=()=>act(()=>setPick(nearest(all,P().pick)));
+  // calendar
+  const ghosts=sel?C[sel].opts.filter(o=>o.id!==P().pick[sel]):[];
+  const items=[...os.flatMap(o=>o.meets.map(m=>({...m,o}))),...ghosts.flatMap(o=>o.meets.map(m=>({...m,o,g:1})))];
+  // sections sharing a lecture (AI1020) should not ghost the same slot twice
+  const shown=items.filter((a,k)=>!a.g||!items.slice(0,k).some(b=>b.o.code===a.o.code&&b.d===a.d&&b.s===a.s));
+  $('grid').innerHTML='<div></div>'+DAYS.map(d=>`<div class="h">${DN[d]}</div>`).join('')+`<div class="times">${Array.from({length:9},(_,k)=>`<span style="top:calc(var(--hr)*${k+1})">${k+9}:00</span>`).join('')}</div>`+DAYS.map(d=>{
+    const ms=shown.filter(m=>m.d===d).sort((a,b)=>a.s-b.s||(a.g||0)-(b.g||0));let grp=[],end=0;const gs=[];
+    for(const m of ms){if(m.s>=end){grp=[];gs.push(grp);end=0}grp.push(m);end=Math.max(end,m.e)}
+    for(const g of gs){const ends=[];for(const m of g){let l=ends.findIndex(e=>e<=m.s);if(l<0)l=ends.length;ends[l]=m.e;m.l=l}g.forEach(m=>m.n=ends.length)}
+    return `<div class="col">${ms.map(m=>{const no=m.g&&os.some(x=>x.code!==m.o.code&&hit(x,m.o));return `<button class="blk ${m.g?'ghost':''} ${no?'no':''} ${!m.g&&bad.has(m.o.id)?'x':''}" id="b-${m.o.id}-${d}-${m.s}" data-${m.g?'swap="'+m.o.id:'sel="'+m.o.code}" title="${esc(C[m.o.code].title)}, ${hm(m.s)}–${hm(m.e)}, ${m.room}" style="--h:${hue(m.o.code)};top:calc(var(--hr)*${(m.s-480)/60});height:calc(var(--hr)*${(m.e-m.s)/60} - 2px);left:calc(${100*m.l/m.n}% + 2px);width:calc(${100/m.n}% - 4px)"><b class="t">${esc(C[m.o.code].title)}</b><b class="c">${m.o.code}</b><span>${hm(m.s)}<i>–${hm(m.e)}</i></span>${m.type==='Lab'||no?`<span>${no?'Clashes':'Lab'}</span>`:''}</button>`}).join('')}</div>`}).join('');
+  // registration list
+  $('todo').innerHTML=order().map(([o,alt])=>{const got=P().got.includes(o.id);let t='No backup';
+    if(alt){const ch=alt.filter(x=>P().pick[x.code]!==x.id);ch.sort((a,b)=>(b.code===o.code)-(a.code===o.code));t='Backup: '+ch.map((x,k)=>(k?C[x.code].title+' ':'')+x.crns.join(' + ')).join(', then ')}
+    return `<li class="${got?'got':''}"><input type="checkbox" id="g-${o.id}" data-got="${o.id}" ${got?'checked':''} aria-label="Registered for ${esc(C[o.code].title)}"><div class="crn">${o.crns.map(n=>`<button id="c-${n}" data-copy="${n}" aria-label="Copy CRN ${n}">${n}</button>`).join('')}</div><p>${esc(C[o.code].title)}<br><small>${got?'Registered':esc(t)}${o.crns.length>1&&!got?'. Add both CRNs together.':''}</small></p><button class="shut" id="x-${o.id}" data-shut="${o.id}" ${got?'disabled':''}>Full</button></li>`}).join('')||'<li><p style="grid-column:1/-1">No courses in your plan yet.</p></li>';
+  $('shut').innerHTML=S.shut.length?'<small>Marked full:</small>'+S.shut.map(id=>`<button id="o-${id}" data-open="${id}">${O[id].crns.join(' + ')}, undo</button>`).join(''):'';
+  $('end').value=S.end;$('copy').disabled=!cs.length;
+}
+// registration order: nothing to fall back on first, then fewest seats
+function order(){return picks().map(o=>{const f=fixed();delete f[o.code];return[o,nearest(solve(codes(),f,[...S.shut,o.id]),P().pick)]}).sort((a,b)=>!!a[1]-!!b[1]||a[0].cap-b[0].cap)}
+function drawFound(){
+  const t=$('q').value.trim().toLowerCase(),cs=codes();$('found').hidden=!t&&!finding;if($('found').hidden)return;
+  $('found').innerHTML=Object.values(C).filter(c=>!cs.includes(c.code)&&(c.code+' '+c.title+' '+c.opts.map(o=>o.who+' '+o.crns.join(' ')).join(' ')).toLowerCase().includes(t)).map(c=>{
+    const n=need(c.code),fits=solve([...cs,c.code],fixed(),S.shut).length;
+    return `<button id="a-${c.code}" data-add="${c.code}"><span>${esc(c.title)}</span><i class="${n.length||!fits?'no':''}">${n.length?'Needs '+n.map(x=>C[x].title.split(' ')[0]==='Programming'?'Python':C[x].title).join(', '):fits?'Fits':'Clashes'}</i></button>`}).join('')||'<p class="dim" style="padding:12px">No course matches that search.</p>'}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset,p=P();
+  if(d.view){view=d.view;draw()}
+  else if(d.track)act(()=>S.track=d.track);
+  else if(d.sel){sel=sel===d.sel?null:d.sel;draw()}
+  else if(d.lock)act(()=>p.lock=p.lock.includes(d.lock)?p.lock.filter(x=>x!==d.lock):[...p.lock,d.lock]);
+  else if(d.rm)act(()=>{p.got=p.got.filter(x=>x!==p.pick[d.rm]);p.lock=p.lock.filter(x=>x!==d.rm);delete p.pick[d.rm]});
+  else if(d.add)act(()=>{const a=nearest(solve([...codes(),d.add],fixed(),S.shut),p.pick);p.pick[d.add]=C[d.add].opts[0].id;if(a)setPick(a);$('q').value='';finding=false});
+  else if(d.plan){S.cur=+d.plan;sel=null;save();draw()}
+  else if(d.swap)act(()=>swap(d.swap));
+  else if(d.copy)copy(d.copy);
+  else if(d.shut)act(()=>{S.shut.push(d.shut);const c=O[d.shut].code,f=fixed();delete f[c];p.lock=p.lock.filter(x=>x!==c);const a=nearest(solve(codes(),f,S.shut),p.pick);if(a){setPick(a);say('Moved to '+O[p.pick[c]].crns.join(' + '))}else say('Nothing else fits. Try another course or free up a kept section.')});
+  else if(d.open)act(()=>S.shut=S.shut.filter(x=>x!==d.open));
+});
+function swap(id){const c=O[id].code,p=P();p.got=p.got.filter(x=>x!==p.pick[c]);p.pick[c]=id}
+document.addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value,p=P();
+  if(d.pick)act(()=>{swap(v);sel=d.pick});
+  else if(d.pass)act(()=>S.no=e.target.checked?S.no.filter(x=>x!==d.pass):[...S.no,d.pass]);
+  else if(d.got)act(()=>p.got=e.target.checked?[...p.got,d.got]:p.got.filter(x=>x!==d.got));
+  else if(['fifth','elect','end'].includes(e.target.id))act(()=>S[e.target.id]=v);
+  else if(e.target.id==='sort')act(()=>{S.sort=v;const a=ranked(solve(codes(),fixed(),S.shut))[0];if(a)setPick(a)})});
+$('q').oninput=drawFound;$('q').onfocus=()=>{finding=true;drawFound()};
+document.addEventListener('pointerdown',e=>{if(finding&&!e.target.closest('#q,#found')){finding=false;drawFound()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){finding=false;$('q').value='';drawFound()}});
+$('apply').onclick=()=>{$('setup').open=false;act(()=>fill(preset().r));if(preset().r.length>5)say('That is more than five courses. Ask your advisor what to drop.')};
+$('undo').onclick=()=>{if(past.length){S=JSON.parse(past.pop());save();draw()}};
+$('dup').onclick=()=>act(()=>{S.plans.push(JSON.parse(JSON.stringify(P())));S.cur=S.plans.length-1});
+$('del').onclick=()=>act(()=>{S.plans.splice(S.cur,1);S.cur=Math.max(0,S.cur-1)});
+$('copy').onclick=()=>copy(order().flatMap(([o])=>o.crns).join(', '));
+$('load').onclick=()=>{const ns=[...new Set(($('paste').value.match(/\d{5}/g)||[]).map(Number))],known=ns.filter(n=>Object.values(O).some(o=>o.crns.includes(n)));
+  if(!known.length)return say('No Spring 2027 CRNs found in that text.');
+  act(()=>{const p=P();p.pick={};p.lock=[];p.got=[];for(const c of Object.values(C)){const m=c.opts.map(o=>[o.crns.filter(n=>known.includes(n)).length,o]).sort((a,b)=>b[0]-a[0])[0];if(m[0])p.pick[c.code]=m[1].id}});
+  $('paste').value='';say(known.length+' CRNs loaded'+(ns.length>known.length?', '+(ns.length-known.length)+' not recognised':''))};
+// UAE is UTC+4 all year, so times are written in UTC
+function ics(){const pad=n=>String(n).padStart(2,'0'),z=m=>pad(Math.floor(m/60)-4)+pad(m%60)+'00Z',BY={M:'MO',T:'TU',W:'WE',R:'TH',F:'FR'},tx=s=>s.replace(/([,;\\])/g,'\\$1');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//crashed-mbzuai//EN',...picks().flatMap(o=>o.meets.flatMap(m=>{const day='202701'+pad(11+DAYS.indexOf(m.d));if(day>S.end.replace(/-/g,''))return[];
+  return['BEGIN:VEVENT',`UID:${o.id}-${m.d}-${m.s}@crashed-mbzuai`,'DTSTAMP:20261228T000000Z',`DTSTART:${day}T${z(m.s)}`,`DTEND:${day}T${z(m.e)}`,`RRULE:FREQ=WEEKLY;BYDAY=${BY[m.d]};UNTIL=${S.end.replace(/-/g,'')}T195959Z`,'SUMMARY:'+tx(o.code+' '+C[o.code].title+(m.type==='Lab'?' (lab)':'')),'LOCATION:'+tx(m.room),'END:VEVENT']})),'END:VCALENDAR',''].join('\r\n')}
+let dl=null;
+$('ics').onclick=async()=>{if(!S.end||S.end<'2027-01-11')return say('Choose the last day of classes first.');
+  const data=ics(),filename='spring-2027.ics';
+  if(dl){try{await dl.save({filename,data})}catch{say('The file was not saved.')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=filename;a.click()};
+if(window.claude?.use)window.claude.use('downloads').then(d=>{dl=d;$('icsBox').hidden=!d}).catch(()=>{});else $('icsBox').hidden=false;
+function tick(){const n=Date.now(),a=Date.UTC(2027,0,5,8),z=Date.UTC(2027,0,21,12),f=t=>{const m=Math.floor(t/6e4);return m>=1440?Math.floor(m/1440)+'d '+Math.floor(m%1440/60)+'h':Math.floor(m/60)+'h '+m%60+'m'};
+  $('count').textContent=n<a?`Opens Tue 5 Jan, 12:00 (${f(a-n)})`:n<z?`Open, ${f(z-n)} left`:'Add/drop has closed'}
+function start(d){let s=d?.plans?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(s?.plans?.length)S={...S,...s};else{S.plans=[{pick:{},lock:[],got:[]}];fill(preset().r)}
+  draw();tick();setInterval(tick,3e4)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script></body></html>
